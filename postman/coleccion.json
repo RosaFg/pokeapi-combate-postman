@@ -1,0 +1,413 @@
+{
+  "info": {
+    "name": "PokéAPI - Combate",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Tipos",
+      "item": [
+        {
+          "name": "Lista de tipos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Incluye los 18 tipos principales', () => {",
+                  "    pm.expect(body.results.map(x => x.name)).to.include.members(['normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel', 'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/type?limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "type"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tipo fuego",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Hace doble daño a planta, hielo, bicho y acero', () => {",
+                  "    pm.expect(body.damage_relations.double_damage_to.map(x => x.name)).to.have.members(['grass', 'ice', 'bug', 'steel']);",
+                  "});",
+                  "pm.collectionVariables.set('fireWeakTo', JSON.stringify(body.damage_relations.double_damage_from.map(x => x.name)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/type/fire",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "type",
+                "fire"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tipo agua",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('La ventaja sobre fuego coincide en ambos tipos', () => {",
+                  "    pm.expect(body.damage_relations.double_damage_to.map(x => x.name)).to.include('fire');",
+                  "    pm.expect(JSON.parse(pm.collectionVariables.get('fireWeakTo'))).to.include('water');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/type/water",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "type",
+                "water"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tipo fantasma",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Es inmune a normal y lucha', () => {",
+                  "    pm.expect(body.damage_relations.no_damage_from.map(x => x.name)).to.have.members(['normal', 'fighting']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/type/ghost",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "type",
+                "ghost"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tipo inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/type/no-existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "type",
+                "no-existe"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Movimientos",
+      "item": [
+        {
+          "name": "Rayo (thunderbolt)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Tiene potencia 90, precisión 100 y 15 PP', () => {",
+                  "    pm.expect(body.power).to.eql(90);",
+                  "    pm.expect(body.accuracy).to.eql(100);",
+                  "    pm.expect(body.pp).to.eql(15);",
+                  "});",
+                  "pm.test('Es de tipo eléctrico', () => {",
+                  "    pm.expect(body.type.name).to.eql('electric');",
+                  "});",
+                  "pm.test('Se llama Rayo en español', () => {",
+                  "    pm.expect(body.names.find(n => n.language.name === 'es').name).to.eql('Rayo');",
+                  "});",
+                  "pm.collectionVariables.set('damageClassUrl', body.damage_class.url);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/move/thunderbolt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "move",
+                "thunderbolt"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Clase de daño de Rayo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Es un ataque especial', () => {",
+                  "    pm.expect(body.name).to.eql('special');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{damageClassUrl}}",
+              "host": [
+                "{{damageClassUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Movimiento inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/move/no-existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "move",
+                "no-existe"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Habilidades y naturalezas",
+      "item": [
+        {
+          "name": "Habilidad static",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Pikachu puede tenerla', () => {",
+                  "    pm.expect(body.pokemon.map(p => p.pokemon.name)).to.include('pikachu');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ability/static",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ability",
+                "static"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Naturaleza adamant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Sube el ataque y baja el ataque especial', () => {",
+                  "    pm.expect(body.increased_stat.name).to.eql('attack');",
+                  "    pm.expect(body.decreased_stat.name).to.eql('special-attack');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/nature/adamant",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "nature",
+                "adamant"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Responde en menos de 5 segundos', () => {",
+          "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://pokeapi.co/api/v2"
+    },
+    {
+      "key": "fireWeakTo",
+      "value": ""
+    },
+    {
+      "key": "damageClassUrl",
+      "value": ""
+    }
+  ]
+}
